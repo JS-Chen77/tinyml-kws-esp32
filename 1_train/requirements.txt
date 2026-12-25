@@ -1,0 +1,17 @@
+# notebook requirements
+jupyter
+jupyterlab
+matplotlib>=3.8,<4
+
+# tensorflow/keras/tflite requirements
+numpy>=1.26,<2
+urllib3<3
+tensorflow~=2.16.2
+tf-keras~=2.16
+tensorflow-model-optimization~=0.8.1
+protobuf>=3.20.3,<5
+tflite~=2.18
+
+# misc requirements
+pytest
+tqdm

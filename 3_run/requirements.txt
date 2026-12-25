@@ -1,0 +1,17 @@
+# notebook requirements
+jupyter
+jupyterlab
+
+# (micro)tvm requirements
+numpy>=1.26,<2
+setuptools
+typing_extensions
+pyusb
+tflite~=2.10
+
+# espidf requirements
+# TODO
+
+# TVM Fork
+-f https://philippvk.github.io/tlc-pack.github.io/wheels
+tvm==0.15.0

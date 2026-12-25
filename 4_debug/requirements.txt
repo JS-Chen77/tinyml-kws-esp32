@@ -1,0 +1,12 @@
+cycler
+fonttools
+kiwisolver
+matplotlib~=3.5
+numpy
+packaging
+Pillow
+pyparsing
+pyserial
+python-dateutil
+scipy
+six
