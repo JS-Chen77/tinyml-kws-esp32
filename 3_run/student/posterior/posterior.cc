@@ -3,8 +3,6 @@
 
 #include "posterior.h"
 
-#include "esp_log.h"
-#include "esp_timer.h"
 
 /**
  * @brief Default constructor for posterior handler
@@ -16,11 +14,13 @@
 
  */
 PosteriorHandler::PosteriorHandler(uint32_t history_length, uint8_t trigger_threshold_single,
-                                   uint32_t suppression_ms, uint32_t category_count)
+                                   uint32_t suppression_ms, uint32_t category_count,
+                                   uint32_t first_trigger_category)
     : posterior_history_length_(history_length),
       posterior_trigger_threshold_(trigger_threshold_single * history_length),
       posterior_suppression_ms_(suppression_ms),
-      posterior_category_count_(category_count) {
+      posterior_category_count_(category_count),
+      first_trigger_category_(first_trigger_category) {
 
   history_.assign(static_cast<size_t>(posterior_history_length_) * posterior_category_count_, 0);
 
@@ -86,7 +86,8 @@ esp_err_t PosteriorHandler::Handle(uint8_t* new_posteriors, uint32_t time_ms,
       !has_triggered_ || (time_ms - last_trigger_time_ >= posterior_suppression_ms_);
 
   // The threshold is scaled by the window length, so no division is needed.
-  if (max_sum > posterior_trigger_threshold_ && suppression_finished) {
+  if (best_category >= first_trigger_category_ &&
+      max_sum > posterior_trigger_threshold_ && suppression_finished) {
     *trigger = true;
     last_trigger_time_ = time_ms;
     has_triggered_ = true;

@@ -34,6 +34,14 @@ menu "MicroKWS Options"
             and make posterior handling more reliable for tiny models.
 
     menu "MicroKWS Posterior Handler Parameters"
+        config MICRO_KWS_POSTERIOR_TRACE
+            bool "Log raw and smoothed predictions and trigger state"
+            default n
+
+        config MICRO_KWS_BENCHMARK
+            bool "Run a fixed-input inference benchmark at startup"
+            default n
+
         config MICRO_KWS_POSTERIOR_SUPPRESSION_MS
             int "Suppression time in ms for Posterior Handler"
             default 1000

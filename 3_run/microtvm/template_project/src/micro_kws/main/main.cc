@@ -31,6 +31,7 @@
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_timer.h"
+#include <algorithm>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "frontend.h"
@@ -43,6 +44,32 @@
 // and functions
 
 void micro_kws(void* params) {
+#ifdef CONFIG_MICRO_KWS_BENCHMARK
+  // Identical input across builds. Exclude I/O and warm-up.
+  auto* input = static_cast<int8_t*>(model_input_ptr(0));
+  for (size_t i = 0; i < feature_element_count; ++i) {
+    input[i] = static_cast<int>(i % 128) - 128;
+  }
+  for (int i = 0; i < 10; ++i) ESP_ERROR_CHECK(model_invoke());
+  int64_t samples[100];
+  int64_t total = 0;
+  for (int i = 0; i < 100; ++i) {
+    const int64_t start = esp_timer_get_time();
+    const esp_err_t status = model_invoke();
+    samples[i] = esp_timer_get_time() - start;
+    ESP_ERROR_CHECK(status);
+    total += samples[i];
+  }
+  std::sort(samples, samples + 100);
+  printf("KWS_BENCH n=100 mean_us=%.2f p95_us=%lu output=", total / 100.0,
+         static_cast<unsigned long>(samples[94]));
+  for (size_t i = 0; i < category_count; ++i) {
+    printf("%d,", static_cast<int8_t*>(model_output_ptr(0))[i]);
+  }
+  printf("\n");
+  vTaskDelete(nullptr);
+  return;
+#endif
   // Initialize onboard LEDs, if available.
   if (InitializeGPIO() != ESP_OK) {
     ESP_LOGE(__FILE__, "ERROR: In InitializeGPIO().");
@@ -74,6 +101,7 @@ void micro_kws(void* params) {
 
   // Contains our features. Interpreted as 40 by 49 byte 2d array.
   int8_t feature_buffer[feature_element_count];
+  memset(feature_buffer, -128, sizeof(feature_buffer));
 
   // Endless loop of main function.
   printf("Starting system main loop...\n");

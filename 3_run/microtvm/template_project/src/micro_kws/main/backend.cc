@@ -113,7 +113,8 @@ esp_err_t HandlePosteriors(uint8_t new_posteriors[category_count], size_t* top_c
   // Create a single instance with infinite lifetime (no cleanup required)
   static PosteriorHandler* handler =
       new PosteriorHandler(posterior_history_length, posterior_trigger_threshold,
-                           posterior_suppression_ms, posterior_category_count);
+                           posterior_suppression_ms, posterior_category_count,
+                           2);  // Silence and unknown must never start the cooldown.
 
   // local variables
   esp_err_t ret;
@@ -125,6 +126,17 @@ esp_err_t HandlePosteriors(uint8_t new_posteriors[category_count], size_t* top_c
   // call posterior handler (to be implemented by students)
   ret = handler->Handle(new_posteriors, time_ms, top_category_index, &trigger);
 
+#ifdef CONFIG_MICRO_KWS_POSTERIOR_TRACE
+  if (ret == ESP_OK) {
+    size_t raw = 0;
+    for (size_t i = 1; i < category_count; ++i) {
+      if (new_posteriors[i] > new_posteriors[raw]) raw = i;
+    }
+    printf("KWS ms=%lu raw=%s score=%u smooth=%s trigger=%d\n",
+           (unsigned long)time_ms, category_labels[raw], (unsigned)new_posteriors[raw],
+           category_labels[*top_category_index], (int)trigger);
+  }
+#endif
   // if a keyword was detected, turn on the LEDs and print a message to the console
   if (trigger) {
     KeywordCallback(category_labels[*top_category_index]);

@@ -49,7 +49,8 @@ class PosteriorHandler {
       uint32_t history_length = CONFIG_MICRO_KWS_POSTERIOR_HISTORY_LENGTH,
       uint8_t trigger_threshold_single = CONFIG_MICRO_KWS_POSTERIOR_TRIGGER_THRESHOLD_SINGLE,
       uint32_t suppression_ms = CONFIG_MICRO_KWS_POSTERIOR_SUPPRESSION_MS,
-      uint32_t category_count = CONFIG_MICRO_KWS_NUM_CLASSES);
+      uint32_t category_count = CONFIG_MICRO_KWS_NUM_CLASSES,
+      uint32_t first_trigger_category = 0);
   ~PosteriorHandler();
 
   esp_err_t Handle(uint8_t *new_posteriors, uint32_t time_ms, size_t *top_category_index,
@@ -61,6 +62,7 @@ class PosteriorHandler {
   uint32_t posterior_trigger_threshold_;
   uint32_t posterior_suppression_ms_;
   uint32_t posterior_category_count_;
+  uint32_t first_trigger_category_;  // Lower IDs only participate in smoothing.
 
   // Working variables
 
